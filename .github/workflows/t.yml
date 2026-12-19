@@ -1,0 +1,15 @@
+on: issue_comment
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - id: r
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: echo "ref=$(gh pr view ${{ github.event.issue.number }} -R ${{ github.repository }} --json headRefName -q .headRefName)" >> $GITHUB_OUTPUT
+      - run: echo "headRefName=${{ steps.r.outputs.ref }}"
+      - uses: actions/checkout@v5
+        with: {ref: '${{ steps.r.outputs.ref }}', fetch-depth: 0, persist-credentials: false}
+      - run: git log -1 --format='checked out %H %an %s'; cat marker.txt || echo NOT-FORK-CODE
